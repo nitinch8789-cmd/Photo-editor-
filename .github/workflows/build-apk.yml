@@ -26,12 +26,12 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK 37 required by upstream dependencies
+      - name: Install Android SDK 36
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0"
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
 
       - name: Fetch professional editor source (GPL-3.0)
         run: |
@@ -40,14 +40,23 @@ jobs:
           test -f upstream/gradlew
           chmod +x upstream/gradlew
 
-      - name: Apply app branding
+      - name: Pin compatible AndroidX dependencies and apply branding
         working-directory: upstream
         run: |
+          sed -i 's/compileSdk = 37/compileSdk = 36/' app/build.gradle.kts
           sed -i 's/applicationId = "com.zyon.flow"/applicationId = "com.nitin.photostudio"/' app/build.gradle.kts
           sed -i 's/versionCode = 18/versionCode = 1/' app/build.gradle.kts
           sed -i 's/versionName = "1.6"/versionName = "1.0.0"/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.core:core-ktx:1.18.0")/implementation("androidx.core:core-ktx:1.17.0")/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.activity:activity-compose:1.13.0")/implementation("androidx.activity:activity-compose:1.12.2")/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.lifecycle:lifecycle-runtime-compose:2.11.0")/implementation("androidx.lifecycle:lifecycle-runtime-compose:2.10.0")/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.compose.ui:ui:1.12.1")/implementation("androidx.compose.ui:ui:1.9.4")/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.compose.ui:ui-graphics:1.12.1")/implementation("androidx.compose.ui:ui-graphics:1.9.4")/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.compose.foundation:foundation:1.12.1")/implementation("androidx.compose.foundation:foundation:1.9.4")/' app/build.gradle.kts
+          sed -i 's/implementation("androidx.compose.material3:material3:1.5.0-alpha28")/implementation("androidx.compose.material3:material3:1.4.0")/' app/build.gradle.kts
           sed -i 's/<string name="app_name">Flow<\/string>/<string name="app_name">Photo Studio Pro<\/string>/' app/src/main/res/values/strings.xml
           sed -i 's/rootProject.name = "Flow"/rootProject.name = "Photo Studio Pro"/' settings.gradle.kts
+          grep -E 'compileSdk|implementation\("androidx' app/build.gradle.kts
 
       - name: Build installable debug APK
         working-directory: upstream
