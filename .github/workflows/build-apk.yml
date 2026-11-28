@@ -26,12 +26,12 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK 36
+      - name: Install Android SDK 37 required by upstream dependencies
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses >/dev/null 2>&1 || true
-          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0"
+          "$SDKMANAGER" "platforms;android-37" "build-tools;36.0.0"
 
       - name: Fetch professional editor source (GPL-3.0)
         run: |
@@ -40,10 +40,9 @@ jobs:
           test -f upstream/gradlew
           chmod +x upstream/gradlew
 
-      - name: Apply app branding and available SDK level
+      - name: Apply app branding
         working-directory: upstream
         run: |
-          sed -i 's/compileSdk = 37/compileSdk = 36/' app/build.gradle.kts
           sed -i 's/applicationId = "com.zyon.flow"/applicationId = "com.nitin.photostudio"/' app/build.gradle.kts
           sed -i 's/versionCode = 18/versionCode = 1/' app/build.gradle.kts
           sed -i 's/versionName = "1.6"/versionName = "1.0.0"/' app/build.gradle.kts
